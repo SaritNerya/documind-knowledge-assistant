@@ -1,8 +1,8 @@
 services:
   db:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:0.8.7-pg16
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: documind
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -14,10 +14,11 @@ services:
 
   backend:
     build: ./backend
+    image: documind-backend:1.0.0
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@db:5432/documind
-      SECRET_KEY: ${SECRET_KEY}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env}
       INVITE_CODE: ${INVITE_CODE:-}
       CORS_ORIGINS: http://localhost:3000
     ports:
@@ -33,6 +34,7 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: http://localhost:8000
+    image: documind-frontend:1.0.0
     ports:
       - "3000:80"
     depends_on:

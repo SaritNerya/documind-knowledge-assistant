@@ -1,5 +1,5 @@
 # Stage 1: Build dependencies with local SSL certificates
-FROM python:3.12-slim AS builder
+FROM python:3.12.16-slim-trixie AS builder
 
 WORKDIR /app
 
@@ -19,8 +19,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: Clean production image
-FROM python:3.12-slim AS production
-
+FROM python:3.12.16-slim-trixie AS production
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1
