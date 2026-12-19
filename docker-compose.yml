@@ -1,3 +1,14 @@
+x-backend-image: &backend-image
+  build: ./backend
+  image: documind-backend:1.0.0
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/documind
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env}
+  INVITE_CODE: ${INVITE_CODE:-}
+  CORS_ORIGINS: http://localhost:3000
+
 services:
   db:
     image: pgvector/pgvector:0.8.7-pg16
@@ -12,22 +23,31 @@ services:
       timeout: 5s
       retries: 10
 
+  migrate:
+    <<: *backend-image
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
   backend:
-    build: ./backend
-    image: documind-backend:1.0.0
-    environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@db:5432/documind
-      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env}
-      INVITE_CODE: ${INVITE_CODE:-}
-      CORS_ORIGINS: http://localhost:3000
+    <<: *backend-image
+    environment: *backend-env
     ports:
       - "8000:8000"
     volumes:
       - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   frontend:
     build:
@@ -38,7 +58,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:
