@@ -1,6 +1,6 @@
 import { NETWORK_ERROR, friendlyError } from "./errors";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
 // "זכור אותי": localStorage נשאר גם אחרי סגירת הדפדפן. אחרת sessionStorage, שנמחק בסגירה.
 const TOKEN_KEY = "token";

@@ -10,6 +10,8 @@ import pytest
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
 HAS_TEST_DB = TEST_DATABASE_URL.rsplit("/", 1)[-1].split("?")[0].endswith("_test")
+API_BASE_URL = "http://testserver/api"
+
 
 # חייב לקרות לפני שמשהו מייבא את app.core.config. משתני סביבה גוברים על .env.
 os.environ["DATABASE_URL"] = (
@@ -21,7 +23,6 @@ os.environ["INVITE_CODE"] = ""
 os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="documind-test-uploads-")
 
 requires_db = pytest.mark.skipif(not HAS_TEST_DB, reason="TEST_DATABASE_URL (..._test) not set")
-
 
 def reset_schema(revision: str = "head") -> None:
     """מוחק את כל הסכמה ומריץ את הגירות Alembic עד revision."""

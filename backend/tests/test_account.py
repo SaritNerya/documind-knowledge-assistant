@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.conftest import requires_db
+from tests.conftest import API_BASE_URL, requires_db
 
 pytestmark = requires_db
 
@@ -17,7 +17,7 @@ def client(db):
 
     from app.main import app
 
-    return TestClient(app)
+    return TestClient(app, base_url=API_BASE_URL)
 
 
 def signup(client, email, password=PASSWORD):

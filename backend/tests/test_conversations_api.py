@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from openai import OpenAIError
 
-from tests.conftest import requires_db
+from tests.conftest import API_BASE_URL, requires_db
 
 pytestmark = requires_db
 
@@ -28,7 +28,7 @@ def client(db, monkeypatch):
         return RagResult(answer=f"תשובה ל: {question}", sources=[], found=True, used_web=False)
 
     monkeypatch.setattr(conversations, "answer_question", fake_answer)
-    c = TestClient(app)
+    c = TestClient(app, base_url=API_BASE_URL)
     c.rag_calls = calls
 
     # מודל הכותרות: מחזיר את מה ש-c.title_reply() מחזיר (או זורק). ברירת מחדל: תשובה ריקה,
