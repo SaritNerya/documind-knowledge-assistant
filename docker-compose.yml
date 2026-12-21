@@ -1,6 +1,6 @@
 x-backend-image: &backend-image
   build: ./backend
-  image: documind-backend:1.0.0
+  image: ghcr.io/saritnerya/documind-backend:1.0.0
 
 x-backend-env: &backend-env
   DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/documind
@@ -54,7 +54,7 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: /api
-    image: documind-frontend:1.0.0
+    image: ghcr.io/saritnerya/documind-frontend:1.0.0
     ports:
       - "3000:80"
     depends_on:
