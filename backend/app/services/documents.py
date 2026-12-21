@@ -69,7 +69,19 @@ def upload_document(db: Session, conversation: Conversation, file: UploadFile) -
             raise HTTPException(status_code=400, detail="No text found in the file")
     except Exception as exc:
         db.rollback()
-        file_path.unlink(missing_ok=True)
+        try:
+            chunk_count = ingest_document(db, doc.id, file_path)
+            if chunk_count == 0:
+                raise HTTPException(status_code=400, detail="No text found in the file")
+        except Exception as exc:
+            db.rollback()
+            if isinstance(exc, HTTPException):
+                raise
+            if isinstance(exc, OpenAIError):
+                raise HTTPException(status_code=502, detail="Embedding service unavailable")
+            raise HTTPException(status_code=400, detail="Could not read the file")
+        finally:
+            file_path.unlink(missing_ok=True)
         if isinstance(exc, HTTPException):
             raise
         if isinstance(exc, OpenAIError):
