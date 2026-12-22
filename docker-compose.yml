@@ -54,7 +54,7 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: /api
-    image: ghcr.io/saritnerya/documind-frontend:1.0.0
+    image: ghcr.io/saritnerya/documind-frontend:1.0.1
     ports:
       - "3000:80"
     depends_on:
