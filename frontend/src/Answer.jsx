@@ -1,7 +1,8 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import SourceNotes from "./SourceNotes";
 import CopyButton from "./components/CopyButton";
 import MarkdownText from "./components/MarkdownText";
+import { renderedContent } from "./renderedText";
 
 // תשובה שנשענת על מסמכים: יש מקורות, ולאף אחד מהם אין url (מקורות מהרשת תמיד עם url).
 // שיחת חולין ותשובה בלי מידע חוזרות בלי מקורות, ולכן גם הן בלי חותמת.
@@ -34,6 +35,7 @@ function FootnoteRef({ index, source, open, controls, onToggle }) {
 
 export default function Answer({ content, sources = [], thinking = false }) {
   const [openIndex, setOpenIndex] = useState(null);
+  const textRef = useRef(null); // התשובה המרונדרת, בשביל ההעתקה "כמו שמוצג"
   const baseId = useId();
   // מזהה כרטיס הציטוט: משותף לצ'יפים ולמספרי ההערות, בשביל aria-controls
   const quoteIdOf = (i) => `${baseId}-quote-${i}`;
@@ -52,7 +54,7 @@ export default function Answer({ content, sources = [], thinking = false }) {
         </div>
       )}
       {/* div ולא p: ה-Markdown מייצר פסקאות, רשימות ונוסחאות. dir="auto": תשובה באנגלית נפרסת LTR */}
-      <div className="answer-text" dir="auto">
+      <div className="answer-text" dir="auto" ref={textRef}>
         <MarkdownText text={content} />
         {sources.map((s, i) => (
           <FootnoteRef
@@ -67,8 +69,9 @@ export default function Answer({ content, sources = [], thinking = false }) {
       </div>
       {!thinking && (
         <div className="message-actions">
-          {/* content הוא טקסט התשובה בלבד: המקורות ומספרי ההערות לא נכללים בו */}
-          <CopyButton text={content} label="העתקת התשובה" />
+          {/* שתי ההעתקות כוללות את טקסט התשובה בלבד: המקורות ומספרי ההערות לא נכללים */}
+          <CopyButton text={() => renderedContent(textRef.current, { exclude: ".footnote-ref" })} label="העתקת התשובה" />
+          <CopyButton text={content} label="העתקה כ-Markdown" icon="markdown" />
         </div>
       )}
       {sources.length > 0 && (

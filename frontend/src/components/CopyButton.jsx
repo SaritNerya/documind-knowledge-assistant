@@ -12,6 +12,17 @@ function CopyIcon() {
   );
 }
 
+// סימן ה-Markdown המקובל: M וחץ למטה בתוך מסגרת
+function MarkdownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M6 15V9l2.5 3L11 9v6" />
+      <path d="M16 9v6m-2.5-2.5L16 15l2.5-2.5" />
+    </svg>
+  );
+}
+
 function CheckIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -22,10 +33,12 @@ function CheckIcon() {
 
 /**
  * כפתור אייקון קטן שמעתיק טקסט ללוח, ומראה וי לשתי שניות אחרי הצלחה.
- * text  - הטקסט להעתקה.
+ * text  - הטקסט להעתקה: מחרוזת, { text, html } להעתקה עם עיצוב,
+ *         או פונקציה שמחזירה אחד מהם (מחושבת רק בלחיצה, למשל מתוך ה-DOM המרונדר).
  * label - התיאור לקורא מסך ולטולטיפ (למשל "העתקת התשובה").
+ * icon  - "copy" (ברירת מחדל) או "markdown".
  */
-export default function CopyButton({ text, label = "העתקה" }) {
+export default function CopyButton({ text, label = "העתקה", icon = "copy" }) {
   const [status, setStatus] = useState("idle"); // "idle" | "copied" | "failed"
   const timer = useRef(null);
 
@@ -34,7 +47,7 @@ export default function CopyButton({ text, label = "העתקה" }) {
 
   async function handleClick() {
     try {
-      await copyText(text);
+      await copyText(typeof text === "function" ? text() : text);
       setStatus("copied");
     } catch {
       setStatus("failed");
@@ -53,7 +66,7 @@ export default function CopyButton({ text, label = "העתקה" }) {
       aria-label={label}
       title={message ?? label}
     >
-      {status === "copied" ? <CheckIcon /> : <CopyIcon />}
+      {status === "copied" ? <CheckIcon /> : icon === "markdown" ? <MarkdownIcon /> : <CopyIcon />}
       {/* הודעה לקורא מסך, ומופיעה גם לעין ליד האייקון */}
       <span className="copy-status" aria-live="polite">{message}</span>
     </button>
