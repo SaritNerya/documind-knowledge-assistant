@@ -208,10 +208,37 @@ input:focus-visible, textarea:focus-visible { outline: var(--focus-ring); outlin
   font-family: var(--font-literary);
   font-size: var(--answer-size);
   line-height: var(--answer-leading);
-  white-space: pre-wrap;
+  /* שבירות שורה מגיעות מה-Markdown (remark-breaks), לא מ-pre-wrap */
   overflow-wrap: anywhere;
 }
 .answer.is-thinking .answer-text { color: var(--muted); }
+
+/* ===== Markdown בתוך התשובה ===== */
+.answer-text > :first-child { margin-top: 0; }
+.answer-text > :last-child { margin-bottom: 0; }
+.answer-text p { margin: 0 0 var(--space-3); }
+/* מספרי ההערות ממשיכים את הפסקה האחרונה באותה שורה, כמו לפני ה-Markdown */
+.answer-text > p:has(+ sup) { display: inline; }
+.answer-text h1, .answer-text h2, .answer-text h3, .answer-text h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1.1em;
+  line-height: 1.5;
+}
+.answer-text ul, .answer-text ol { margin: 0 0 var(--space-3); padding-inline-start: 1.5em; }
+.answer-text li > p { margin: 0; }
+.answer-text blockquote {
+  margin: 0 0 var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--line);
+}
+/* קוד ונוסחאות תמיד משמאל לימין, גם בתשובה בעברית */
+.answer-text code, .answer-text pre { direction: ltr; unicode-bidi: isolate; font-size: .9em; }
+.answer-text pre { overflow-x: auto; padding: var(--space-3); background: var(--quote-bg); border-radius: var(--r-field); text-align: left; }
+.answer-text .katex { direction: ltr; unicode-bidi: isolate; overflow-wrap: normal; }
+.answer-text .katex-display { direction: ltr; margin: var(--space-3) 0; overflow-x: auto; overflow-y: hidden; }
+.md-table { overflow-x: auto; margin: 0 0 var(--space-3); }
+.md-table table { border-collapse: collapse; }
+.md-table th, .md-table td { padding: var(--space-1) var(--space-3); border: 1px solid var(--line); text-align: start; }
 /* בתשובה: שורת הפעולות מיד אחרי הטקסט ומעל המקורות, בצד שבו הטקסט נגמר */
 .answer .message-actions { justify-content: flex-end; }
 .message-actions + .source-notes { margin-top: var(--space-2); }

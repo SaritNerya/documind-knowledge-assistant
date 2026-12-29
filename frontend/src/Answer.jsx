@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import SourceNotes from "./SourceNotes";
 import CopyButton from "./components/CopyButton";
+import MarkdownText from "./components/MarkdownText";
 
 // תשובה שנשענת על מסמכים: יש מקורות, ולאף אחד מהם אין url (מקורות מהרשת תמיד עם url).
 // שיחת חולין ותשובה בלי מידע חוזרות בלי מקורות, ולכן גם הן בלי חותמת.
@@ -50,8 +51,9 @@ export default function Answer({ content, sources = [], thinking = false }) {
           <span className="stamp-doc bidi">{verifiedAgainst(sources)}</span>
         </div>
       )}
-      <p className="answer-text">
-        {content}
+      {/* div ולא p: ה-Markdown מייצר פסקאות, רשימות ונוסחאות. dir="auto": תשובה באנגלית נפרסת LTR */}
+      <div className="answer-text" dir="auto">
+        <MarkdownText text={content} />
         {sources.map((s, i) => (
           <FootnoteRef
             key={i}
@@ -62,7 +64,7 @@ export default function Answer({ content, sources = [], thinking = false }) {
             onToggle={toggle}
           />
         ))}
-      </p>
+      </div>
       {!thinking && (
         <div className="message-actions">
           {/* content הוא טקסט התשובה בלבד: המקורות ומספרי ההערות לא נכללים בו */}

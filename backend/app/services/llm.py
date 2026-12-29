@@ -3,6 +3,7 @@ import json
 from openai import OpenAI
 
 from app.core.config import settings
+from app.services.model_json import loads_model_json
 
 client = OpenAI(api_key=settings.openai_api_key)
 
@@ -31,6 +32,8 @@ ANSWER_PROMPT = """אתה DocuMind, עוזר ידע ארגוני מקצועי, �
 - needs_web=true רק אם זו שאלת ידע כללי שאינה קשורה למסמכים של המשתמש, לארגון או לאדם שמופיע בהם (למשל בירת מדינה או הסבר על מושג). שאלה על תוכן המסמכים, על אדם או על מדיניות הארגון: needs_web=false.
 - used: מספרי הקטעים שבהם השתמשת בפועל. אם לא השתמשת באף קטע, רשימה ריקה.
 - כתוב בעברית תקנית, בלי שגיאות ניסוח.
+- עיצוב: מותר Markdown (כותרות, **הדגשה**, רשימות). נוסחאות מתמטיות כתוב ב-LaTeX בין $...$ (בתוך שורה) או $$...$$ (בשורה נפרדת).
+  בתוך ה-JSON כל לוכסן הפוך חייב להיות כפול, למשל "\\\\frac{a}{b}".
 
 החזר JSON בלבד, במבנה:
 {"found": true/false, "needs_web": true/false, "used": [1, 2], "answer": "..."}"""
@@ -90,7 +93,8 @@ def generate_answer(
     )
     raw = response.choices[0].message.content
     try:
-        data = json.loads(raw)
+        # לא json.loads ישירות: הוא הופך "\frac" ל-form feed + "rac" (ראו model_json)
+        data = loads_model_json(raw)
     except json.JSONDecodeError:
         return {"found": False, "needs_web": False, "used": [], "answer": raw}
 
